@@ -67,28 +67,17 @@ header, footer {
   font-size: clamp(14px, 1.12vw, 18px);
 }
 header { top: var(--inset); z-index: 1; }
-footer { bottom: var(--inset); }
-.links, .links a, button, .place {
+footer { bottom: var(--inset); justify-content: flex-end; }
+header a, button {
   display: flex;
   align-items: center;
   gap: .7em;
   min-height: 44px;
 }
-.links { gap: 1.5em; }
-.links a, .sound { transition: color .15s; }
-.sound::after, time:not(:empty)::before {
-  content: "";
-  display: inline-block;
-  width: 1px;
-  height: 1.05em;
-  background: #abc2eb73;
-}
-.sound::after { margin-left: .8em; }
-.sound[aria-pressed=true] svg, .place svg { color: var(--mint); }
-time::before { margin: 0 1.25em 0 .55em; vertical-align: -.15em; }
+header a { transition: color .15s; }
 .view { min-width: 44px; justify-content: center; margin-right: -11px; }
-.buddy { min-width: 44px; }
-.buddy:hover img, .buddy[aria-expanded=true] img { transform: translateY(-3px); filter: drop-shadow(0 0 8px #48f2de73); }
+.avatar, .avatar img { border-radius: 50%; }
+.avatar:hover img, .avatar[aria-expanded=true] img { transform: translateY(-3px); filter: drop-shadow(0 0 8px #48f2de73); }
 #reply:not(:empty) {
   position: absolute;
   top: calc(100% + 15px);
@@ -102,7 +91,7 @@ time::before { margin: 0 1.25em 0 .55em; vertical-align: -.15em; }
 #reply:not(:empty)::before {
   content: "";
   position: absolute;
-  left: 12px;
+  left: calc(clamp(44px, 8vw, 56px) / 2 - 9px);
   top: -9px;
   height: 12px;
   width: 12px;
@@ -136,8 +125,8 @@ p a {
   text-underline-offset: .22em;
 }
 p a:hover { color: #fff; text-decoration-color: var(--mint); }
-header, main, .place { transition: opacity .32s; }
-.quiet :is(header, main, .place) { opacity: 0; }
+header, main { transition: opacity .32s; }
+.quiet :is(header, main) { opacity: 0; }
 .quiet .view:not(:hover, :focus-visible) { opacity: .5; }
 
 .stars i {
@@ -199,10 +188,8 @@ header, main, .place { transition: opacity .32s; }
   #reply:not(:empty) { font-size: 13px; }
 }
 @media (max-width: 640px) {
-  .buddy img { width: 32px; height: 26px; }
-  .links { gap: 1em; }
-  .sound::after { margin-left: .3em; }
-  .links svg { width: 18px; }
+  .avatar img { width: 44px; height: 44px; }
+  header svg { width: 18px; }
   header, footer { font-size: 13px; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
