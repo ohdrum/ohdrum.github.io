@@ -54,7 +54,7 @@ function aurora(t, [x, y, w, h], mask) {
   const wave = ctx.createLinearGradient(x, y, x + w, y + w * .18)
   for (let i = 0; i <= 30; i++) {
     const brightness = Math.sin(i * .62 - t * .58) + .36 * Math.sin(i * 1.8 + t * .8)
-    const color = brightness > 0 ? '56,255,199' : '5,22,82'
+    const color = brightness > 0 ? '56,255,161' : '5,22,82'
     wave.addColorStop(i / 30, 'rgba(' + color + ',' + Math.abs(brightness) * .32 + ')')
   }
   ctx.fillStyle = wave
@@ -111,7 +111,7 @@ function code(t, [x, y, scale], glass) {
     const left = 4 + (n % 4) * 4
     const top = 4 + row * 5 - Math.max(0, fraction * 10 - 5)
     const length = row === 13 ? lines[n] * Math.min(1, fraction * 2) : lines[n]
-    ctx.fillStyle = n % 4 === 0 ? '#00bed5' : '#00e9a1'
+    ctx.fillStyle = n % 4 === 0 ? '#00bc92' : '#20ed8a'
     ctx.fillRect(left, top, length * .53, 2)
     if (length > 12) ctx.fillRect(left + length * .53 + 3, top, length * .47 - 3, 2)
   }

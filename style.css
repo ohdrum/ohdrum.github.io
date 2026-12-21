@@ -6,7 +6,7 @@
 
 :root {
   color-scheme: dark;
-  --mint: #66ffce;
+  --mint: #54ffa2;
   --edge: clamp(24px, 4vw, 88px);
   --inset: clamp(16px, 4vh, 60px);
   background: #020921;
@@ -92,7 +92,7 @@ header a, button {
 header a { transition: color .15s; }
 .view { min-width: 44px; justify-content: center; margin-right: -11px; }
 .avatar, .avatar img { border-radius: 18.75%; }
-.avatar:hover img, .avatar[aria-expanded=true] img { transform: translateY(-3px); filter: drop-shadow(0 0 8px #48f2de73); }
+.avatar:hover img, .avatar[aria-expanded=true] img { transform: translateY(-3px); filter: drop-shadow(0 0 8px #54ffa273); }
 #reply:not(:empty) {
   position: absolute;
   top: calc(100% + 15px);
@@ -100,7 +100,7 @@ header a { transition: color .15s; }
   color: var(--mint);
   background: #030e26;
   border: 2px solid;
-  box-shadow: 4px 4px #198781;
+  box-shadow: 4px 4px #19875b;
   font-size: 15px;
 }
 #reply:not(:empty)::before {
