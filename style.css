@@ -28,7 +28,14 @@ body {
   z-index: -1;
   pointer-events: none;
 }
-.scene { height: 100%; z-index: -2; --focus: 79% 58%; }
+.scene { height: 100%; z-index: -2; --focus: 79% 58%; background: #051332; }
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #3159941a;
+  mix-blend-mode: screen;
+}
 .night, canvas {
   position: absolute;
   inset: 0;
@@ -40,7 +47,7 @@ body {
 body::before {
   content: "";
   height: 100%;
-  background: linear-gradient(#010621d9, #01062185 8%, transparent 18%, transparent 86%, #010518da);
+  background: linear-gradient(#03102dbd, #03102d70 8%, transparent 18%, transparent 86%, #061333a8);
 }
 .stars { height: 100%; overflow: hidden; }
 
@@ -71,8 +78,11 @@ header, footer {
 }
 header { top: var(--inset); z-index: 1; }
 footer { bottom: var(--inset); }
-.credit { display: flex; align-items: center; gap: .75em; }
+.credit { display: inline-flex; align-items: center; gap: .6em; white-space: nowrap; }
 .credit svg { color: var(--mint); flex: none; }
+.focus { margin-left: auto; margin-right: 1.8em; min-width: 7em; justify-content: center; }
+.focus svg, .focus.playing { color: var(--mint); }
+.focus.playing .play, .focus:not(.playing) .pause { display: none; }
 header a, button {
   display: flex;
   align-items: center;
@@ -197,7 +207,9 @@ header, main, .credit { transition: opacity .32s; }
   .avatar img { width: 44px; height: 44px; }
   header svg { width: 18px; }
   header, footer { font-size: 13px; }
-  .credit { max-width: 27ch; }
+  .credit { font-size: min(13px, 3.04vw); }
+  .credit svg { width: 1.1em; }
+  .focus { margin-right: 1em; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   :root { --inset: 6px; }
