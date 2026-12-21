@@ -22,6 +22,36 @@ avatar.addEventListener('click', () => {
 })
 document.addEventListener('click', event => {
   if (!avatar.contains(event.target)) closeReply()
+  if (!music.contains(event.target)) hideTrackInfo()
+})
+
+const music = document.querySelector('.music')
+const focus = music.querySelector('.focus')
+const trackInfo = document.querySelector('#track-info')
+let trackTimer
+function showTrackInfo() {
+  clearTimeout(trackTimer)
+  closeReply()
+  trackInfo.hidden = false
+}
+function hideTrackInfo() {
+  clearTimeout(trackTimer)
+  trackInfo.hidden = true
+}
+music.addEventListener('pointerenter', event => {
+  if (event.pointerType === 'mouse') showTrackInfo()
+})
+music.addEventListener('pointerleave', event => {
+  if (event.pointerType === 'mouse' && !focus.matches(':focus-visible')) hideTrackInfo()
+})
+focus.addEventListener('focus', () => {
+  if (focus.matches(':focus-visible')) showTrackInfo()
+})
+focus.addEventListener('blur', hideTrackInfo)
+focus.addEventListener('pointerup', event => {
+  if (event.pointerType === 'mouse') return
+  showTrackInfo()
+  trackTimer = setTimeout(hideTrackInfo, 4500)
 })
 
 const view = document.querySelector('.view')
@@ -37,13 +67,13 @@ view.addEventListener('click', toggleView)
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') {
     closeReply()
+    hideTrackInfo()
     if (document.body.classList.contains('quiet')) toggleView()
   }
 })
 
 // Generate the track on demand. Web Audio loops the buffer independently of
 // the animation and keeps its playback position while the context is suspended.
-const focus = document.querySelector('.focus')
 let audio, volume, worker, pauseTimer
 function musicState(label, description, active) {
   focus.querySelector('span').textContent = label

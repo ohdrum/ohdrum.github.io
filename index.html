@@ -16,8 +16,8 @@
   <meta property="og:image:alt" content="ohdrum, a cyborg in a black hoodie, coding under the northern lights by the water.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preload" href="space-mono.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=5">
-  <script type="module" src="night.js?v=4"></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script type="module" src="night.js?v=6"></script>
   <script type="module" src="scene.js?v=5"></script>
 </head>
 <body>
@@ -36,14 +36,20 @@
     <button class="avatar" aria-label="Say hi to ohdrum" aria-expanded="false" aria-controls="reply" disabled>
       <img src="ohdrum.png" width="56" height="56" alt="">
     </button>
-    <div id="reply" role="status"></div>
-    <button class="focus" hidden title="After Hours · 128 bpm" aria-label="Play focus music">
-      <svg viewBox="0 0 12 12" width="17" height="17" aria-hidden="true">
-        <path class="play" d="M1 0h2v1h2v1h2v1h2v2h2v2H9v2H7v1H5v1H3v1H1Z"/>
-        <path class="pause" d="M1 1h4v10H1zm6 0h4v10H7z"/>
-      </svg>
-      <span>focus</span>
-    </button>
+    <div id="reply" class="bubble" role="status"></div>
+    <div class="music">
+      <button class="focus" hidden aria-label="Play focus music" aria-describedby="track-info">
+        <svg viewBox="0 0 12 12" width="17" height="17" aria-hidden="true">
+          <path class="play" d="M1 0h2v1h2v1h2v1h2v2h2v2H9v2H7v1H5v1H3v1H1Z"/>
+          <path class="pause" d="M1 1h4v10H1zm6 0h4v10H7z"/>
+        </svg>
+        <span>focus</span>
+      </button>
+      <div id="track-info" class="bubble" role="tooltip" hidden>
+        i coded this beat too.<br>
+        <span>dark industrial techno · 128 bpm</span>
+      </div>
+    </div>
     <a href="https://github.com/ohdrum" aria-label="ohdrum on GitHub">
       <svg viewBox="0 0 16 16" width="22" height="22" aria-hidden="true">
         <path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.39v-1.49c-2.23.49-2.7-.94-2.7-.94-.36-.93-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.96 0-.88.31-1.6.82-2.16-.08-.2-.36-1.02.08-2.13 0 0 .67-.22 2.2.82A7.6 7.6 0 0 1 8 3.83c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.11.16 1.93.08 2.13.51.56.82 1.28.82 2.16 0 3.08-1.87 3.75-3.66 3.95.29.25.55.74.55 1.49v2.19c0 .22.14.46.55.38A8 8 0 0 0 8 0Z"/>

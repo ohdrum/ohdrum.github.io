@@ -80,7 +80,8 @@ header { top: var(--inset); z-index: 1; }
 footer { bottom: var(--inset); }
 .credit { display: inline-flex; align-items: center; gap: .6em; white-space: nowrap; }
 .credit svg { color: var(--mint); flex: none; }
-.focus { margin-left: auto; margin-right: 1.8em; min-width: 7em; justify-content: center; }
+.music { position: relative; margin-left: auto; margin-right: 1.8em; }
+.focus { min-width: 7em; justify-content: center; }
 .focus svg, .focus.playing { color: var(--mint); }
 .focus.playing .play, .focus:not(.playing) .pause { display: none; }
 header a, button {
@@ -92,8 +93,9 @@ header a, button {
 header a { transition: color .15s; }
 .view { min-width: 44px; justify-content: center; margin-right: -11px; }
 .avatar, .avatar img { border-radius: 18.75%; }
-.avatar:hover img, .avatar[aria-expanded=true] img { transform: translateY(-3px); filter: drop-shadow(0 0 8px #54ffa273); }
-#reply:not(:empty) {
+.avatar:hover img, .avatar[aria-expanded=true] img { transform: translateY(-3px); }
+.bubble:empty { display: none; }
+.bubble {
   position: absolute;
   top: calc(100% + 15px);
   padding: 10px 14px;
@@ -103,7 +105,7 @@ header a { transition: color .15s; }
   box-shadow: 4px 4px #19875b;
   font-size: 15px;
 }
-#reply:not(:empty)::before {
+.bubble::before {
   content: "";
   position: absolute;
   left: calc(clamp(44px, 8vw, 56px) / 2 - 9px);
@@ -114,6 +116,20 @@ header a { transition: color .15s; }
   border: solid var(--mint);
   border-width: 2px 0 0 2px;
   transform: rotate(45deg);
+}
+#track-info {
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  line-height: 1.65;
+}
+#track-info span { font-size: .9em; color: #f6f9ff; }
+#track-info::before { left: calc(50% - 8px); }
+/* Keep the tooltip open while crossing the gap from the play button. */
+#track-info::after {
+  content: "";
+  position: absolute;
+  inset: -18px 0 100%;
 }
 
 main {
@@ -209,7 +225,8 @@ header, main, .credit { transition: opacity .32s; }
   header, footer { font-size: 13px; }
   .credit { font-size: min(13px, 3.04vw); }
   .credit svg { width: 1.1em; }
-  .focus { margin-right: 1em; }
+  .music { margin-right: 1em; }
+  #track-info { top: calc(100% + 9px); font-size: min(13px, 3.75vw); padding: 6px 10px; }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   :root { --inset: 6px; }
