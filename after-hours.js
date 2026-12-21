@@ -1,7 +1,8 @@
-// After Hours. Render 32 bars of 120 bpm dub techno once, off the UI thread.
+// After Hours. Render 32 bars of 128 bpm industrial techno once, off the UI thread.
 // All voices, including the percussion, are synthesized from oscillators and noise.
 const rate = 24000
-const beat = .5
+const beat = 60 / 128
+const step = beat / 4
 const frames = 32 * 4 * beat * rate
 const stereo = () => [new Float32Array(frames), new Float32Array(frames)]
 const [left, right] = stereo()
@@ -40,78 +41,76 @@ function hat(start, decay, gain, pan) {
   })
 }
 
-const chords = [[53,60,63,68,72], [49,56,60,65,68], [51,58,65,67,70], [48,55,58,63,67]]
-const bells = [72,75,77,79,75,72,70,67,72,70,65,67]
+// A steel impact with inharmonic partials. Short hits answer the long ones.
+function strike(at, weight, pitchRatio, pan) {
+  const w = tau * 181 * pitchRatio
+  voice(at, .56, pan, .72, t => {
+    const p = w * t
+    const attack = noise() * exp(-t * 210)
+    const ring = sin(p + 3.2 * exp(-t*40) * sin(p*2.71))
+      + .53 * sin(p*2.37) + .29 * sin(p*4.86) + .12 * sin(p*7.31)
+    return weight * min(1, t*1800) * (attack + ring * exp(-t*13))
+  })
+}
+
+// Stay on a low F, with occasional half-step tension in the overtones.
+const root = pitch(29)
 for (let bar = 0; bar < 32; bar++) {
   const start = bar * 4 * beat
-  const part = Math.floor(bar / 2) % 4
-  const root = [29, 25, 27, 24][part]
-  const chord = chords[part]
   const breakBar = bar % 16 === 15
+  const density = bar % 8
 
-  // Two detuned voices per note, drifting in opposite directions.
-  if (bar % 2 === 0) chord.forEach((key, i) => {
-    const w = pitch(key)
-    const pan = [-.2, .4, -.54, .6, -.6][i]
-    for (const side of [-1, 1]) voice(start, 6.6, pan * side, .36, t => {
-      const envelope = sin(PI * t / 6.6) ** 2
-      const p = w * t * (1 + .0018 * side) + .6 * sin(t * 2.7 + i)
-      return .023 * envelope * (sin(p) + .19 * sin(2 * p) + .09 * sin(3 * p))
-    })
-  })
-
-  for (const step of bar % 2 ? [3, 10.06] : [2, 7.05, 14]) {
-    const level = (step < 5 ? 1 : .6) * (.85 + .15 * noise())
-    chord.slice(1).forEach((key, i) => {
-      const w = pitch(key) * (1 + noise() * .0018)
-      voice(start + step * .125, .85, (i - 1.5) * .11, .88, t => {
-        const p = w * t
-        const tone = sin(p + .37) + .33 * sin(2*p) + .18 * sin(3*p) + .09 * sin(4*p)
-        return .045 * level * (1 - exp(-t * 190)) * exp(-t * 8) * tone
-      })
-    })
-  }
-
-  if (bar % 8 >= 2) {
-    const n = (bar % 8 - 2) * 2
-    for (const j of [0, 1]) {
-      const w = pitch(bells[n + j])
-      voice(start + [.629, 1.38][j], 2, .35 * noise(), .75, t => {
-        const ring = sin(t * w * 2.003)
-        return .038 * (1 - exp(-t * 96)) * exp(-t * 3.1) * (sin(t*w + .24*ring*exp(-t*8)) + .12*ring)
+  // A pair of detuned motors swells under each four-bar phrase.
+  if (bar % 4 === 0) {
+    for (const side of [-1, 1]) {
+      const w = root * 2 + side * 1.8
+      const scrape = bar % 8 === 4 ? pitch(42) : root * 2.013
+      const length = 20 * beat
+      voice(start, length, side * .53, .42, t => {
+        const swell = sin(PI * t / length) ** 2
+        const pressure = .45 + .3 * sin(t * 1.7)
+        const tone = sin(w*t + pressure*sin(w*t*2.03)) + .39 * sin(scrape*t)
+        return .057 * swell * tanh(1.7 * tone)
       })
     }
   }
 
-  // Bass and percussion on a slightly swung sixteenth-note grid.
-  if (!breakBar) for (const step of [1,2,3,6,7,9,10,12,14,15]) {
-    const w = pitch(root + (step === 7 ? 12 : step === 15 && bar % 2 ? 7 : 0))
-    const level = [.1, .15, .29, .1][step % 4]
-    const len = step === 10 ? .22 : .123
-    voice(start + step * .125, len, 0, 0, t => {
-      const p = w * t
-      const harmonics = .43 * sin(2*p) + .27 * sin(3*p) + .1 * sin(4*p)
-      return level * min(1, t*120, (len-t)*100) * exp(-t*4) * tanh(1.25*sin(p) + exp(-t*14)*harmonics)
+  // Syncopated, overdriven pulses. The second half opens up the filter.
+  const accents = bar % 2 ? [2, 5, 7, 10, 13] : [2, 3, 6, 9, 11, 14]
+  for (const n of accents) {
+    if (breakBar && n > 7) continue
+    const at = start + step * n + (n % 2 ? .006 : 0)
+    const w = n === 13 && density === 7 ? pitch(30) : root
+    const length = n % 4 === 2 ? .17 : .105
+    const grit = (bar >= 16 ? 1.55 : .8) + .3 * noise()
+    voice(at, length, 0, .08, t => {
+      const p = w*t
+      const rasp = sin(2*p + grit*exp(-t*20)*sin(3*p))
+      const tone = 1.2*sin(p) + .68*rasp + .2*sin(4*p)
+      const env = min(1, t*260, (length-t)*70) * exp(-t*8)
+      return .18 * env * tanh(1.65 * tone)
     })
   }
+
+  strike(start + (bar % 2 ? 3 : 7) * step, .081, 1, -.21)
+  if (density >= 2) strike(start + 10 * step, .049, 1.48, .3)
+  if (density >= 4) strike(start + 15 * step, .055, .71, .12)
+  if (breakBar) strike(start + 8 * step, .13, .5, 0)
+
   for (let b = 0; b < 4; b++) {
     if (breakBar && b >= 2) break
     const at = start + b * beat
-    hat(at + .251, bar % 8 < 2 ? 32 : 18, .086 + .01 * noise(), .22)
-    if (bar >= 2) hat(at + .386, 65, .038, -.32)
-    if (bar % 4 >= 2) hat(at + .132, 85, .025, .5)
-    if (b % 2 && bar >= 4) {
-      let hi = 0, lo = 0
-      voice(at + .008, .32, -.06, .36, t => {
-        hi += .6 * (noise() - hi)
-        lo += .27 * (hi - lo)
-        return .1 * (hi - lo) * (exp(-t*17) + exp(-(t % .012)*250 - t*44))
+    hat(at + 2*step, density < 2 ? 37 : 19, .095 + .012*noise(), .16)
+    if (density >= 2) hat(at + 3*step + .006, 64, .053, -.33)
+    if (bar >= 16 || density >= 6) hat(at + step + .006, 74, .034, .39)
+    // A clipped blast of filtered noise behind the backbeat.
+    if (b % 2 && bar % 8 !== 0) {
+      let high = 0, low = 0
+      voice(at + .004, .25, -.1, .34, t => {
+        high += .47 * (noise() - high)
+        low += .13 * (high - low)
+        return .16 * (high - low) * (exp(-t*22) + exp(-(t % .009)*260 - t*52))
       })
-    }
-    if (bar % 2) {
-      const w = pitch(root + 24 + (b % 2 ? 7 : 12))
-      voice(at + (b % 2 ? .377 : .132), .28, .45 * noise(), .5, t =>
-        .048 * sin(w*t + 1.9*sin(2*w*t)*exp(-t*76)) * exp(-t*25) * min(1, t*400))
     }
   }
 }
@@ -124,8 +123,8 @@ for (let k = -frames; k < frames; k++) {
   const j = (i + frames - taps) % frames
   const l = sendL[j], r = sendR[j]
   if (k >= 0) {
-    left[i] += .4 * r
-    right[i] += .4 * l
+    left[i] += .32 * r
+    right[i] += .32 * l
   } else {
     sendL[i] += .45 * r
     sendR[i] += .45 * l
@@ -144,15 +143,44 @@ for (const [channel, send, offset] of [[left, sendL, 0], [right, sendR, 43]]) {
   }
 }
 
-// Leave a little space for each kick. Drop the beat every sixteen bars.
+// Pitch-drop kick driving a low, distorted tail. Delayed copies of the
+// body fill the space between beats without muddying the initial transient.
+const period = rate * beat
+const drum = new Float32Array(period)
+const rumble = new Float32Array(period)
+for (let i = 0; i < period; i++) {
+  const t = i / rate
+  const phase = root*t + tau*(2.55*(1-exp(-t*42)) + .52*(1-exp(-t*340)))
+  const body = tanh(2.4*sin(phase) + .38*sin(2*phase))
+  const click = .32*noise()*exp(-t*245)
+  const envelope = min(1, t*1700, (beat-t)*80)
+  drum[i] = envelope * (.56*body*exp(-t*8.6) + click)
+}
+let bass = 0
+const echo = (i, seconds) => drum[(i + period - Math.round(seconds * rate)) % period]
+for (let i = 0; i < period; i++) {
+  const t = i / rate
+  const tail = echo(i, .080125) + .73 * echo(i, .202875) + .54 * echo(i, .32321)
+  bass += .036 * (tail - bass)
+  rumble[i] = .21 * tanh(3.2*bass) * min(1, t*8, (beat-t)*18)
+}
 for (let i = 0; i < frames; i++) {
-  const time = i / rate, t = time % beat
-  const drop = time % 32 >= 31
-  const duck = drop ? 1 : 1 - .74 * exp(-t * 10)
-  const phase = tau * (49*t + 2.25*(1-exp(-t*39)) + .43*(1-exp(-t*340)))
-  const kick = drop ? 0 : .61 * min(1,t*1600) * exp(-t*9.5) * (tanh(1.6*sin(phase)) + .17*noise()*exp(-t*320))
+  const j = i % period
+  const drop = Math.floor(i / period) % 64 >= 62
+  const duck = drop ? 1 : 1 - .77 * exp(-j / rate * 17)
+  const kick = drop ? 0 : drum[j] + rumble[j]
   left[i] = tanh(kick + left[i] * duck)
   right[i] = tanh(kick + right[i] * duck)
+}
+
+// Remove DC and subsonic energy, priming the filter with the end of the loop.
+for (const channel of [left, right]) {
+  const cutoff = 1 - exp(-tau * 15 / rate)
+  let low = 0
+  for (let i = -period; i < frames; i++) {
+    low += cutoff * (channel[i < 0 ? i + frames : i] - low)
+    if (i >= 0) channel[i] -= low
+  }
 }
 postMessage({ left, right, rate }, [left.buffer, right.buffer])
 close()

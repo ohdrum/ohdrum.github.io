@@ -62,7 +62,7 @@ function prepareTrack() {
   volume = audio.createGain()
   volume.gain.value = 0
   volume.connect(audio.destination)
-  worker = new Worker('after-hours.js?v=3')
+  worker = new Worker('after-hours.js?v=4')
   worker.onerror = musicError
   worker.onmessage = ({ data: { left, right, rate } }) => {
     worker = null
