@@ -25,7 +25,7 @@ document.addEventListener('click', event => {
 })
 
 const view = document.querySelector('.view')
-const layers = document.querySelectorAll('header, main')
+const layers = document.querySelectorAll('header, main, .credit')
 function toggleView() {
   const quiet = document.body.classList.toggle('quiet')
   layers.forEach(layer => { layer.inert = quiet })
