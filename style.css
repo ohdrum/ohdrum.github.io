@@ -97,6 +97,7 @@ header a { transition: color .15s; }
 .bubble:empty { display: none; }
 .bubble {
   position: absolute;
+  z-index: 1;
   top: calc(100% + 15px);
   padding: 10px 14px;
   color: var(--mint);
@@ -116,6 +117,13 @@ header a { transition: color .15s; }
   border: solid var(--mint);
   border-width: 2px 0 0 2px;
   transform: rotate(45deg);
+}
+#reply {
+  left: 0;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  text-wrap: balance;
 }
 #track-info {
   left: 50%;
@@ -217,7 +225,6 @@ header, main, .credit { transition: opacity .32s; }
   .stars i:nth-child(3) { left: 93%; top: 27%; }
   .stars i:nth-child(4) { left: 80%; top: 43%; }
   .stars i:nth-child(5) { top: 59%; }
-  #reply:not(:empty) { font-size: 13px; }
 }
 @media (max-width: 640px) {
   .avatar img { width: 44px; height: 44px; }
@@ -226,7 +233,8 @@ header, main, .credit { transition: opacity .32s; }
   .credit { font-size: min(13px, 3.04vw); }
   .credit svg { width: 1.1em; }
   .music { margin-right: 1em; }
-  #track-info { top: calc(100% + 9px); font-size: min(13px, 3.75vw); padding: 6px 10px; }
+  .bubble { top: calc(100% + 9px); font-size: 13px; padding: 6px 10px; }
+  #track-info { font-size: min(13px, 3.75vw); }
 }
 @media (max-height: 560px) and (orientation: landscape) {
   :root { --inset: 6px; }
@@ -234,16 +242,16 @@ header, main, .credit { transition: opacity .32s; }
   main { font-size: min(2vw, 3.85vh); left: 7%; top: 40%; }
   .name { width: min(44vw, 73vh); margin: .3em 0 .8em; }
 }
-@media (max-height: 820px), (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
-  #reply:not(:empty) {
+/* Only use the header row when the full reply fits beside the controls. */
+@media (min-width: 840px) and (max-height: 820px), (min-width: 840px) and (min-aspect-ratio: 3/5) and (max-aspect-ratio: 1/1) {
+  #reply {
     left: 70px;
     top: 50%;
     transform: translateY(-50%);
-    max-width: calc(100% - 105px);
-    width: max-content;
+    max-width: calc(100% - 70px - 16em);
     padding: 6px 10px;
   }
-  #reply:not(:empty)::before {
+  #reply::before {
     top: calc(50% - 7px);
     left: -9px;
     transform: rotate(-45deg);
