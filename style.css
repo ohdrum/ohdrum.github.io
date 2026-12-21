@@ -1,0 +1,215 @@
+@font-face {
+  font-family: "Space Mono";
+  src: url("space-mono.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --mint: #66ffce;
+  --edge: clamp(24px, 4vw, 88px);
+  --inset: clamp(16px, 4vh, 60px);
+  background: #020921;
+  color: #f6f9ff;
+  font: 16px/1.6 "Space Mono", monospace;
+}
+
+body {
+  margin: 0;
+  position: relative;
+  min-height: max(100dvh, 320px);
+  isolation: isolate;
+}
+
+.night, .stars, body::before {
+  position: absolute;
+  width: 100%;
+  bottom: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.night {
+  height: 100%;
+  object-fit: cover;
+  object-position: 79% 58%;
+}
+body::before {
+  content: "";
+  height: 100%;
+  background: linear-gradient(#010621d9, #01062185 8%, transparent 18%, transparent 86%, #010518da);
+}
+picture { position: absolute; inset: 0; z-index: -2; }
+.stars { height: 100%; overflow: hidden; }
+
+a, button { color: inherit; text-decoration: none; }
+button {
+  background: none;
+  padding: 0;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled { cursor: auto; }
+a:hover, button:hover { color: var(--mint); }
+:focus-visible { outline: 2px dashed var(--mint); outline-offset: 6px; }
+svg { fill: currentColor; display: block; }
+[hidden], [aria-pressed=false] .on, [aria-pressed=true] .off { display: none; }
+.sr-only { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+
+header, footer {
+  position: absolute;
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-shadow: 0 1px 5px #010619;
+  font-size: clamp(14px, 1.12vw, 18px);
+}
+header { top: var(--inset); z-index: 1; }
+footer { bottom: var(--inset); }
+.links, .links a, button, .place {
+  display: flex;
+  align-items: center;
+  gap: .7em;
+  min-height: 44px;
+}
+.links { gap: 1.5em; }
+.links a, .sound { transition: color .15s; }
+.sound::after, time:not(:empty)::before {
+  content: "";
+  display: inline-block;
+  width: 1px;
+  height: 1.05em;
+  background: #abc2eb73;
+}
+.sound::after { margin-left: .8em; }
+.sound[aria-pressed=true] svg, .place svg { color: var(--mint); }
+time::before { margin: 0 1.25em 0 .55em; vertical-align: -.15em; }
+.view { min-width: 44px; justify-content: center; margin-right: -11px; }
+.buddy { min-width: 44px; }
+.buddy:hover img, .buddy[aria-expanded=true] img { transform: translateY(-3px); filter: drop-shadow(0 0 8px #48f2de73); }
+#reply:not(:empty) {
+  position: absolute;
+  top: calc(100% + 15px);
+  padding: 10px 14px;
+  color: var(--mint);
+  background: #030e26;
+  border: 2px solid;
+  box-shadow: 4px 4px #198781;
+  font-size: 15px;
+}
+#reply:not(:empty)::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: -9px;
+  height: 12px;
+  width: 12px;
+  background: #030e26;
+  border: solid var(--mint);
+  border-width: 2px 0 0 2px;
+  transform: rotate(45deg);
+}
+
+main {
+  position: absolute;
+  top: 41%;
+  left: 10%;
+  transform: translateY(-50%);
+  font-size: clamp(17px, min(1.62vw, 3vh), 32px);
+  text-shadow: 0 2px 6px #020921;
+}
+h1, p { margin: 0; font-size: inherit; font-weight: normal; }
+.hello { font-size: 1.18em; }
+.name {
+  width: min(43vw, 77vh, 900px);
+  margin: .55em 0 1.25em;
+  filter: drop-shadow(0 .19em #375790);
+}
+.cursor { color: var(--mint); animation: blink 1.4s steps(1) infinite; }
+p { line-height: 1.85; letter-spacing: -.025em; }
+p a {
+  color: var(--mint);
+  text-decoration: underline;
+  text-decoration-thickness: .075em;
+  text-underline-offset: .22em;
+}
+p a:hover { color: #fff; text-decoration-color: var(--mint); }
+header, main, .place { transition: opacity .32s; }
+.quiet :is(header, main, .place) { opacity: 0; }
+.quiet .view:not(:hover, :focus-visible) { opacity: .5; }
+
+.stars i {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #eefaff;
+  clip-path: polygon(40% 0,60% 0,60% 40%,100% 40%,100% 60%,60% 60%,60% 100%,40% 100%,40% 60%,0 60%,0 40%,40% 40%);
+  animation: glint 5s steps(5) infinite;
+}
+.stars i:nth-child(1) { left: 27%; top: 15%; }
+.stars i:nth-child(2) { left: 55%; top: 32%; animation-delay: -1s; }
+.stars i:nth-child(3) { left: 4%; top: 53%; animation-delay: -3s; }
+.stars i:nth-child(4) { left: 62%; top: 9%; animation-delay: -3.7s; }
+.stars i:nth-child(5) { left: 36%; top: 64%; animation-delay: -1.6s; }
+.stars i:nth-child(6) { left: 45%; top: 22%; animation-delay: -2.3s; }
+@keyframes blink { 65% { opacity: .24; } }
+@keyframes glint {
+  0%, 45%, 100% { opacity: .2; transform: scale(.35); }
+  60% { opacity: 1; transform: scale(1.1); }
+}
+
+@media (min-aspect-ratio: 2/1) {
+  .night { object-position: 79% 73%; }
+  main { top: 38%; }
+}
+@media (max-aspect-ratio: 13/10) {
+  .night {
+    height: min(100%, 80vw);
+    mask-image: linear-gradient(transparent, black 17%);
+  }
+  main { left: 8%; top: 33%; font-size: 2vw; }
+  .name { width: 52vw; }
+}
+@media (max-aspect-ratio: 1/1) {
+  main { top: 29%; font-size: 2.45vw; }
+  .name { width: 62vw; }
+}
+@media (max-aspect-ratio: 4/5) {
+  main { top: 31%; font-size: 3.45vw; }
+  .name { width: 72vw; }
+}
+@media (max-aspect-ratio: 3/5) {
+  :root { --edge: 7vw; --inset: 2.5svh; }
+  body { min-height: max(100dvh, 520px); }
+  .night {
+    height: 100%;
+    object-fit: cover;
+    object-position: 60% 83%;
+    mask-image: linear-gradient(black 32%, transparent 37%, transparent 48%, black 55%);
+  }
+  main { top: 28%; left: var(--edge); font-size: min(4.22vw, 2.45svh); }
+  .name { width: min(84vw, 48svh); }
+  .stars i:nth-child(2) { top: 50%; }
+  .stars i:nth-child(6) { top: 11%; }
+  .stars i:nth-child(3) { left: 93%; top: 27%; }
+  .stars i:nth-child(4) { top: 44%; }
+  .stars i:nth-child(5) { top: 59%; }
+  #reply:not(:empty) { font-size: 13px; }
+}
+@media (max-width: 640px) {
+  .buddy img { width: 32px; height: 26px; }
+  .links { gap: 1em; }
+  .sound::after { margin-left: .3em; }
+  .links svg { width: 18px; }
+  header, footer { font-size: 13px; }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  :root { --inset: 6px; }
+  main { font-size: min(2vw, 3.85vh); left: 7%; top: 40%; }
+  .name { width: min(44vw, 73vh); margin: .3em 0 .8em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, .stars i, .cursor { animation: none; transition: none; }
+}
