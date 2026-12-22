@@ -163,6 +163,13 @@ p a {
   text-underline-offset: .22em;
 }
 p a:hover { color: #fff; text-decoration-color: var(--mint); }
+p a img {
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: .38em;
+  vertical-align: -.4em;
+  border-radius: 50%;
+}
 header, main, .credit { transition: opacity .32s; }
 .quiet :is(header, main, .credit) { opacity: 0; }
 .quiet .view:not(:hover, :focus-visible) { opacity: .5; }
