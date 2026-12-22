@@ -3,7 +3,7 @@ const reply = document.querySelector('#reply')
 const lines = [
   'read my name backwards.',
   'ohdrum ↔ murdho',
-  'he gets the coffee. i get the night shift.'
+  'he gets the coffee.\ni get the night shift.'
 ]
 let line = 0
 let timeout
